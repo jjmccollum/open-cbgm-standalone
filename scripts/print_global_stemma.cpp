@@ -27,6 +27,7 @@
 #include "sqlite3.h"
 #include "witness.h"
 #include "global_stemma.h"
+#include "set_cover_solver.h"
 
 
 using namespace std;
@@ -274,14 +275,14 @@ int main(int argc, char* argv[]) {
 	cout << "Database closed." << endl;
 	// Create a vector to hold the threads
 	vector<thread> threads;
-	// Define a lambda function to optimize the substemmata for a witness
+	// Define a lambda function to optimize the substemma of a witness
 	auto optimize_substemmata = [](witness& wit) {
 		auto subprocess_start = chrono::high_resolution_clock::now();
 		stringstream start_msg;
 		stringstream done_msg;
 		start_msg << "Optimizing substemma for witness " << wit.get_id() << "..." << endl;
 		cout << start_msg.str();
-		list<set_cover_solution> substemmata = wit.get_substemmata(0, true);
+		list<set_cover_solution> substemmata = wit.get_substemmata(0, true, set_cover_tie_policy::any_minimum);
 		if (substemmata.empty()) {
 			done_msg << "No substemma found for witness " << wit.get_id() << "." << endl;
 			cout << done_msg.str();
